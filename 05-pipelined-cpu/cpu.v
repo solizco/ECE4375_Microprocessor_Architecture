@@ -12,7 +12,7 @@ Assignment: Final Project
 // Purpose : 4-stage pipelined CPU. Merges Projects 2-4: register file
 //           (Project 2), ALU (Project 3), plus the instruction decoder and
 //           hazard unit; the ROM and RAM (Project 4) sit outside the CPU on
-//           the testbench "motherboard" (see cpu_tb.v and datapath.pdf).
+//           the testbench "motherboard" (see cpu_tb.v and datapath.png).
 //
 // Ports (match the project figure)
 //   clk, rst                  clock and active-high synchronous reset

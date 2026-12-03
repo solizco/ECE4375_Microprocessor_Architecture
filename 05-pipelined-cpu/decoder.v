@@ -11,7 +11,7 @@ Assignment: Final Project
 // Date    : Fall 2026
 // Purpose : Instruction decoder (ID stage). Splits the 49-bit instruction
 //           into its fields and produces every control signal the datapath
-//           needs (see datapath.pdf). Purely combinational.
+//           needs (see datapath.png). Purely combinational.
 //
 // Inputs
 //   instr[48:0] - instruction from the IF/ID pipeline register

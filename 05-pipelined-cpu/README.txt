@@ -22,7 +22,7 @@ Waveforms: cpu.vcd (gtkwave cpu.vcd). Every register is in the waveform
 as cpu_tb.u_cpu.u_regfile.g_reg[n].value (n = 0..31).
 
 The run ends with:
-  ALL 7 TESTS PASSED (2363 checks, 0 errors)
+  ALL 7 TESTS PASSED (2367 checks, 0 errors)
 
 ------------------------------------------------------------------------
 RUNNING A DIFFERENT PROGRAM
@@ -112,8 +112,11 @@ TESTS (cpu_tb.v)
   T3  hazard.asm: dependencies 1, 2 and 3 instructions apart, load-use,
       store of a just-computed value, two writes to the same register,
       RAM addresses above 63 and above 127
-  T4  branch.asm: flushed instructions change nothing (registers, RAM,
-      flags); register-mode branch; back-to-back taken branches
+  T4  branch.asm: instructions flushed in IF and in ID change nothing
+      (registers, RAM, flags); a not-taken BNZ followed by BZ shows that
+      branches leave Z unchanged; a store in WB (writes no register, dst
+      field = r0) is not forwarded to an instruction reading r0;
+      register-mode branch; back-to-back taken branches
   T5  instListV3.asm (the example listing for the project)
   T6  reset in the middle of a program clears PC, pipeline, registers
       and flags; the program then reruns correctly
@@ -129,8 +132,10 @@ ASSUMPTIONS
 - RAM addresses use the low 7 bits of the literal (128 locations), so
   $200 in instListV3.asm reads/writes RAM location 0x200 % 128 = 0.
 - r0 is an ordinary register (as in Project 2).
-- The ROM is always selected (the figure has no ROM chip select line);
-  the CPU passes rst on to the ROM, which loads the program on reset.
+- The ROM is always selected (the figure has no ROM chip select line).
+  It loads its program at power-on (time 0) and again whenever rst rises
+  (the CPU passes rst on to the ROM), so it is never empty, even when a
+  testbench holds rst high from time 0.
 - rst is active high and synchronous; it clears the PC, the pipeline,
   the registers and the flags. The RAM has no reset; it starts with the
   pseudo-random values described in ram.v.

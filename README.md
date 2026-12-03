@@ -16,7 +16,7 @@ Every module ships with a self-checking testbench. Each testbench compares the d
 | [`02-register-file`](02-register-file) | Register file | 32 x 32-bit register file with two read buses and synchronous reset | 11 tests, 4,684 checks |
 | [`03-alu`](03-alu) | ALU | 32-bit ALU with Z, N, C and V condition codes | 10 tests, 3,221 checks |
 | [`04-rom-ram`](04-rom-ram) | ROM and RAM | ROM with active-low chip select, plus a RAM with a bidirectional (tri-state) data bus | 5 + 7 tests |
-| [`05-pipelined-cpu`](05-pipelined-cpu) | **Final project: pipelined CPU** | 4-stage IF/ID/EX/WB pipeline running a custom 49-bit instruction set | 7 tests, 2,363 checks |
+| [`05-pipelined-cpu`](05-pipelined-cpu) | **Final project: pipelined CPU** | 4-stage IF/ID/EX/WB pipeline running a custom 49-bit instruction set | 7 tests, 2,367 checks |
 
 ## Final project: 4-stage pipelined CPU
 

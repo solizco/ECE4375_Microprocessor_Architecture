@@ -43,8 +43,10 @@ Assignment: Final Project
 //       full trace printed, every instruction checked, final register table
 //   T2  main.asm    every instruction and addressing mode, loop, branches
 //   T3  hazard.asm  data hazards at every distance, load-use, store data
-//   T4  branch.asm  flushed instructions do not write registers, RAM or
-//                   flags; register-mode and back-to-back branches
+//   T4  branch.asm  flushed instructions (in IF and in ID) do not write
+//                   registers, RAM or flags; branches do not change the
+//                   flags; a store in WB is not forwarded; register-mode
+//                   and back-to-back branches
 //   T5  instListV3.asm (the professor's example listing)
 //   T6  reset in the middle of a program clears the CPU; program reruns
 //   T7  RAM bus protocol and store write pulses over all the tests above
@@ -532,41 +534,46 @@ module cpu_tb;
         end
     endtask
 
-    // branch.asm: control hazards (25 instructions, assembled with crASM)
+    // branch.asm: control hazards (30 instructions, assembled with crASM)
     task load_branch;
         begin
-            u_rom.DATA[0] = 49'h100100000001;   // ld r1, #1
-            u_rom.DATA[1] = 49'h402200000001;   // sub r2, r1, #1
-            u_rom.DATA[2] = 49'h1000000000005;  // bz #t1
-            u_rom.DATA[3] = 49'h242000000030;   // st r1, $30
-            u_rom.DATA[4] = 49'h302300000005;   // add r3, r1, #5
-            u_rom.DATA[5] = 49'h1000000000007;  // bz #t2
-            u_rom.DATA[6] = 49'h100400000BAD;   // ld r4, #$BAD
-            u_rom.DATA[7] = 49'h100500000022;   // ld r5, #$22
-            u_rom.DATA[8] = 49'h1100000000017;  // bnz #bad
-            u_rom.DATA[9] = 49'h30A600000000;   // add r6, r5, #0
-            u_rom.DATA[10] = 49'h110000000000C; // bnz #t3
-            u_rom.DATA[11] = 49'h100700000BAD;  // ld r7, #$BAD
-            u_rom.DATA[12] = 49'h100800000010;  // ld r8, #t4
-            u_rom.DATA[13] = 49'h1290000000000; // bra r8
-            u_rom.DATA[14] = 49'h100900000BAD;  // ld r9, #$BAD
-            u_rom.DATA[15] = 49'h100900000BAD;  // ld r9, #$BAD
-            u_rom.DATA[16] = 49'h100A0000600D;  // ld r10, #$600D
-            u_rom.DATA[17] = 49'h140B00000030;  // ld r11, $30
-            u_rom.DATA[18] = 49'h1200000000014; // bra #t5
-            u_rom.DATA[19] = 49'h1200000000017; // bra #bad
-            u_rom.DATA[20] = 49'h1200000000015; // bra #t6
-            u_rom.DATA[21] = 49'h100C0000C0DE;  // ld r12, #$C0DE
-            u_rom.DATA[22] = 49'h1200000000016; // bra #end
-            u_rom.DATA[23] = 49'h100D00000BAD;  // ld r13, #$BAD
-            u_rom.DATA[24] = 49'h1200000000017; // bra #bad
+            u_rom.DATA[0] = 49'h100000000007;   // ld r0, #7
+            u_rom.DATA[1] = 49'h244000000010;   // st r2, $10
+            u_rom.DATA[2] = 49'h300E00000000;   // add r14, r0, #0
+            u_rom.DATA[3] = 49'h100100000001;   // ld r1, #1
+            u_rom.DATA[4] = 49'h402200000001;   // sub r2, r1, #1
+            u_rom.DATA[5] = 49'h1000000000008;  // bz #t1
+            u_rom.DATA[6] = 49'h302300000005;   // add r3, r1, #5
+            u_rom.DATA[7] = 49'h242000000030;   // st r1, $30
+            u_rom.DATA[8] = 49'h100000000000A;  // bz #t2
+            u_rom.DATA[9] = 49'h100400000BAD;   // ld r4, #$BAD
+            u_rom.DATA[10] = 49'h100500000022;  // ld r5, #$22
+            u_rom.DATA[11] = 49'h110000000001C; // bnz #bad
+            u_rom.DATA[12] = 49'h100000000000E; // bz #t2b
+            u_rom.DATA[13] = 49'h100F00000BAD;  // ld r15, #$BAD
+            u_rom.DATA[14] = 49'h30A600000000;  // add r6, r5, #0
+            u_rom.DATA[15] = 49'h1100000000011; // bnz #t3
+            u_rom.DATA[16] = 49'h100700000BAD;  // ld r7, #$BAD
+            u_rom.DATA[17] = 49'h100800000015;  // ld r8, #t4
+            u_rom.DATA[18] = 49'h1290000000000; // bra r8
+            u_rom.DATA[19] = 49'h100900000BAD;  // ld r9, #$BAD
+            u_rom.DATA[20] = 49'h100900000BAD;  // ld r9, #$BAD
+            u_rom.DATA[21] = 49'h100A0000600D;  // ld r10, #$600D
+            u_rom.DATA[22] = 49'h140B00000030;  // ld r11, $30
+            u_rom.DATA[23] = 49'h1200000000019; // bra #t5
+            u_rom.DATA[24] = 49'h120000000001C; // bra #bad
+            u_rom.DATA[25] = 49'h120000000001A; // bra #t6
+            u_rom.DATA[26] = 49'h100C0000C0DE;  // ld r12, #$C0DE
+            u_rom.DATA[27] = 49'h120000000001B; // bra #end
+            u_rom.DATA[28] = 49'h100D00000BAD;  // ld r13, #$BAD
+            u_rom.DATA[29] = 49'h120000000001C; // bra #bad
         end
     endtask
 
     // Expected final state of branch.asm (independent Python model of the ISA)
     task expect_branch;
         begin
-            check_reg(0, 32'h00000000);
+            check_reg(0, 32'h00000007);
             check_reg(1, 32'h00000001);
             check_reg(2, 32'h00000000);
             check_reg(3, 32'h00000000);
@@ -574,13 +581,13 @@ module cpu_tb;
             check_reg(5, 32'h00000022);
             check_reg(6, 32'h00000022);
             check_reg(7, 32'h00000000);
-            check_reg(8, 32'h00000010);
+            check_reg(8, 32'h00000015);
             check_reg(9, 32'h00000000);
             check_reg(10, 32'h0000600D);
             check_reg(11, 32'h489E4C69);
             check_reg(12, 32'h0000C0DE);
             check_reg(13, 32'h00000000);
-            check_reg(14, 32'h00000000);
+            check_reg(14, 32'h00000007);
             check_reg(15, 32'h00000000);
             check_reg(16, 32'h00000000);
             check_reg(17, 32'h00000000);
@@ -598,6 +605,7 @@ module cpu_tb;
             check_reg(29, 32'h00000000);
             check_reg(30, 32'h00000000);
             check_reg(31, 32'h00000000);
+            check_ram(16, 32'h00000000);   // changed by a store
         end
     endtask
 
@@ -819,7 +827,7 @@ module cpu_tb;
         end_test;
 
         // T4 ----------------------------------------------------------
-        begin_test("T4  branch.asm: flushed instructions change nothing; register/back-to-back branches");
+        begin_test("T4  branch.asm: flushes change nothing, branches keep flags, no forward from a store");
         start_program(3);
         run_and_compare(100);
         expect_branch;

@@ -13,7 +13,7 @@ Assignment: Final Project
 //
 // Ports (same names as the Project 4 ROM)
 //   CS_n   - chip select, ACTIVE LOW. 0 = ROM selected, 1 = not selected
-//   reset  - active-high reset. A rising edge loads the program into DATA
+//   reset  - active-high reset. A rising edge reloads the program into DATA
 //   addr   - 6-bit address bus (locations 0-63), driven by the CPU's PC
 //   data   - 49-bit instruction output bus
 //
@@ -21,8 +21,11 @@ Assignment: Final Project
 //   - CS_n = 0: data = DATA[addr]. The output is a continuous assignment,
 //     so it follows addr right away (asynchronous read).
 //   - CS_n = 1: data = 0 (opcode 0 = no operation).
-//   - reset (rising edge): every location is cleared to 0 (no operation),
-//     then the program lines below are loaded.
+//   - The program is loaded at power-on (time 0) and again on every rising
+//     edge of reset: every location is cleared to 0 (no operation), then
+//     the program lines below are written. Loading at power-on means the
+//     ROM is never empty, even if a testbench holds reset high from time 0
+//     (which produces no rising edge).
 //
 // LOADING A PROGRAM
 //   The course assembler (crASM) prints one line per instruction:
@@ -54,17 +57,22 @@ module rom (
     integer i;
 
     // ------------------------------------------------------------------
-    // Reset: load the program. Blocking assignments (=) are used so the
-    // clear loop finishes before the program lines are written.
+    // Load the program at power-on and on every rising edge of reset.
     // ------------------------------------------------------------------
-    always @(posedge reset) begin
+    initial load_program;
+    always @(posedge reset) load_program;
+
+    // Clear the ROM, then write the program. Blocking assignments (=) are
+    // used so the clear loop finishes before the program lines are written.
+    task load_program;
+    begin
         for (i = 0; i < `ROM_DEPTH; i = i + 1)
             DATA[i] = NOP_WORD;
 
         // ======================= PROGRAM START ==========================
         // Default program: every instruction and addressing mode, data
         // hazards, a loop and all three branches (source and expected
-        // results are listed in README.txt).
+        // results are in programs/main.asm).
         DATA[0]=49'h10010000000A;    // ld r1, #$0000000A
         DATA[1]=49'h100200000003;    // ld r2, #3
         DATA[2]=49'h382300000002;    // add r3, r1, r2
@@ -112,6 +120,7 @@ module rom (
         DATA[44]=49'h120000000002B;  // bra #bad
         // ======================== PROGRAM END ===========================
     end
+    endtask
 
     // ------------------------------------------------------------------
     // Read: selected -> stored instruction; not selected -> 0 (NOP).
